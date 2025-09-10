@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>画像分割マスキングアプリケーション</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1 class="app-title">
+                <span class="material-icons">grid_on</span>
+                画像分割マスキング
+            </h1>
+            <div class="theme-toggle">
+                <button id="theme-toggle" class="icon-button" aria-label="ダークモード切替">
+                    <span class="material-icons">dark_mode</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- 設定エリア -->
+            <section class="settings-panel card">
+                <h2 class="section-title">
+                    <span class="material-icons">settings</span>
+                    設定
+                </h2>
+                
+                <!-- 画像アップロード -->
+                <div class="upload-section">
+                    <h3 class="subsection-title">画像アップロード</h3>
+                    <div class="upload-area" id="upload-area">
+                        <input type="file" id="image-input" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+                        <div class="upload-content">
+                            <span class="material-icons upload-icon">cloud_upload</span>
+                            <p class="upload-text">画像をドロップまたはクリックして選択</p>
+                            <p class="upload-hint">JPEG, PNG, GIF, WebP (最大10MB)</p>
+                        </div>
+                    </div>
+                    <div class="upload-status" id="upload-status"></div>
+                </div>
+
+                <!-- グリッド設定 -->
+                <div class="grid-settings">
+                    <h3 class="subsection-title">グリッド分割設定</h3>
+                    <div class="grid-controls">
+                        <div class="control-group">
+                            <label for="cols-slider">横分割数</label>
+                            <div class="slider-group">
+                                <input type="range" id="cols-slider" min="1" max="20" value="4" class="slider">
+                                <input type="number" id="cols-input" min="1" max="20" value="4" class="number-input">
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label for="rows-slider">縦分割数</label>
+                            <div class="slider-group">
+                                <input type="range" id="rows-slider" min="1" max="20" value="5" class="slider">
+                                <input type="number" id="rows-input" min="1" max="20" value="5" class="number-input">
+                            </div>
+                        </div>
+                    </div>
+                    <button id="apply-grid" class="btn btn-primary" disabled>
+                        <span class="material-icons">grid_view</span>
+                        分割実行
+                    </button>
+                </div>
+
+                <!-- ズーム設定 -->
+                <div class="zoom-settings">
+                    <h3 class="subsection-title">ズーム設定</h3>
+                    <div class="zoom-controls">
+                        <div class="control-group">
+                            <label for="zoom-slider">拡大率</label>
+                            <div class="slider-group">
+                                <input type="range" id="zoom-slider" min="25" max="300" value="100" step="25" class="slider">
+                                <div class="zoom-value">
+                                    <input type="number" id="zoom-input" min="25" max="300" value="100" step="25" class="number-input zoom-input">
+                                    <span class="zoom-unit">%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="zoom-buttons">
+                            <button id="zoom-fit" class="btn btn-outline btn-sm">
+                                <span class="material-icons">fit_screen</span>
+                                画面に合わせる
+                            </button>
+                            <button id="zoom-reset" class="btn btn-outline btn-sm">
+                                <span class="material-icons">zoom_out_map</span>
+                                100%
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 表示・操作エリア -->
+            <section class="workspace">
+                <!-- 操作パネル -->
+                <div class="control-panel card">
+                    <div class="control-buttons">
+                        <button id="undo-btn" class="btn btn-secondary" disabled>
+                            <span class="material-icons">undo</span>
+                            1つ戻す
+                        </button>
+                        <button id="reset-btn" class="btn btn-outline" disabled>
+                            <span class="material-icons">refresh</span>
+                            リセット
+                        </button>
+                        <button id="download-btn" class="btn btn-outline" disabled>
+                            <span class="material-icons">download</span>
+                            保存
+                        </button>
+                    </div>
+                    <div class="progress-info">
+                        <div class="progress-text">
+                            <span id="masked-count">0</span> / <span id="total-count">0</span> セル
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- キャンバス表示エリア -->
+                <div class="canvas-container card">
+                    <div class="canvas-wrapper" id="canvas-wrapper">
+                        <canvas id="image-canvas"></canvas>
+                        <div class="grid-overlay" id="grid-overlay"></div>
+                        <div class="placeholder" id="canvas-placeholder">
+                            <span class="material-icons">image</span>
+                            <p>画像をアップロードして開始してください</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ローディング表示 -->
+        <div class="loading-overlay" id="loading-overlay">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p>処理中...</p>
+            </div>
+        </div>
+
+        <!-- トースト通知 -->
+        <div class="toast-container" id="toast-container"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
